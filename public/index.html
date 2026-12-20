@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Pixlevel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F1A">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pixlevel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0F1A;--sf:#161C2D;--tx:#F5F7FF;--mu:#8A93B0;--ac:#7C5CFF;--r:16px;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+h1,h2,h3,b,strong{font-weight:700}
+main{max-width:480px;margin:0 auto;padding:20px 20px 112px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:20px}
+.logo i{width:28px;height:28px;border-radius:9px;background:var(--ac);display:grid;place-items:center;font-style:normal;font-size:16px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+h2{font-size:18px;margin:24px 0 10px}
+p{margin:0}
+.mu{color:var(--mu)}
+.screen{animation:in .2s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--sf);border-radius:var(--r);padding:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:var(--r);background:var(--ac);color:var(--tx);font:700 16px Inter,system-ui,sans-serif;cursor:pointer;transition:transform .15s,opacity .15s,background .2s}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn.sec{background:var(--sf)}
+.stack{display:grid;gap:12px;margin-top:16px}
+.drop{border:2px dashed #2A3350;border-radius:var(--r);padding:36px 20px;text-align:center;margin:20px 0 16px}
+.drop .big{font-size:44px;line-height:1}
+.prev{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:var(--r);background:var(--sf)}
+.prev.sm{max-height:120px;width:120px;height:120px;margin:0 auto}
+.load{text-align:center;padding:56px 0 24px}
+.spin{width:64px;height:64px;margin:24px auto;border-radius:50%;border:5px solid var(--sf);border-top-color:var(--ac);animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lm{font-weight:700;font-size:18px;animation:in .25s ease-out both}
+.ring{position:relative;width:150px;height:150px;margin:20px auto 8px}
+.ring svg{transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:48px}
+.ring circle{transition:stroke-dashoffset .25s}
+.verdict{text-align:center;font-weight:700;font-size:20px;line-height:1.3}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{background:var(--sf);border-radius:var(--r);padding:12px 14px;display:flex;gap:10px}
+li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;margin-top:8px;background:var(--ac)}
+li.w::before{background:var(--mu)}
+.tip{border:1.5px solid var(--ac);background:rgba(124,92,255,.12);border-radius:var(--r);padding:16px}
+.tip b{display:block;margin-bottom:4px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--sf);border:0;border-radius:var(--r);padding:12px;color:var(--tx);font:400 16px Inter,system-ui,sans-serif;cursor:pointer;min-height:72px;transition:transform .15s}
+.row:active{transform:scale(.98)}
+.row img{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:none}
+.row .d{flex:1}
+.row .s{font-weight:700;font-size:22px;color:var(--ac)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid .card{padding:12px;text-align:center}
+.grid b{display:block;font-size:24px}
+.up{color:#4ADE80}.dn{color:#FF7A8A}
+.empty{text-align:center;padding:48px 8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(22,28,45,.96);backdrop-filter:blur(12px);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav div{display:flex;width:100%;max-width:480px;gap:6px}
+nav button{flex:1;min-height:56px;border:0;background:none;color:var(--mu);border-radius:var(--r);font:700 12px Inter,system-ui,sans-serif;display:grid;justify-items:center;align-content:center;gap:2px;cursor:pointer;transition:color .2s,background .2s}
+nav button.on{color:var(--tx);background:rgba(124,92,255,.22)}
+nav button.on svg{stroke:var(--ac)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,12px);background:var(--sf);border:1px solid #2A3350;padding:12px 16px;border-radius:var(--r);opacity:0;pointer-events:none;transition:all .2s;z-index:9;max-width:90%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+input[type=file]{display:none}
+.lnk{margin-left:auto;min-height:48px;padding:0 8px;border:0;background:none;color:var(--ac);font:700 14px Inter,system-ui,sans-serif;cursor:pointer;transition:opacity .15s}
+.lnk:active{opacity:.6}
+.pb{height:8px;background:var(--sf);border-radius:8px;overflow:hidden;margin:8px 0 28px}
+.pb i{display:block;height:100%;background:var(--ac);border-radius:8px;transition:width .25s}
+.opt{display:block;width:100%;min-height:60px;margin-bottom:12px;padding:0 18px;border:2px solid transparent;border-radius:var(--r);background:var(--sf);color:var(--tx);font:700 17px Inter,system-ui,sans-serif;text-align:left;cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
+.opt:active{transform:scale(.98)}
+.opt.on{border-color:var(--ac);background:rgba(124,92,255,.18)}
+.note{min-height:48px;color:var(--ac);font-weight:700;margin-top:4px}
+.gate{position:relative;margin-top:8px}
+.blur{filter:blur(8px);opacity:.7;user-select:none;pointer-events:none}
+.cta{position:absolute;inset:0;display:grid;align-items:start;padding:20px 12px}
+.field{width:100%;min-height:52px;margin:6px 0 14px;padding:0 16px;border:2px solid transparent;border-radius:var(--r);background:var(--sf);color:var(--tx);font:400 16px Inter,system-ui,sans-serif;outline:0;transition:border-color .2s}
+.field:focus{border-color:var(--ac)}
+label{font-weight:700;font-size:14px}
+.gbtn{background:#fff;color:#1F1F1F}
+.gbtn svg{width:20px;height:20px;flex:none}
+.or{display:flex;align-items:center;gap:12px;color:var(--mu);font-size:14px;margin:18px 0 12px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:#2A3350}
+.spin.sm{width:36px;height:36px;border-width:4px;margin:0 auto}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<input type="file" id="file" accept="image/*">
+<div id="toast"></div>
+<nav><div id="tabs"></div></nav>
+<script>
+const KEY="pixlevel.v1";
+const MSGS=["Skorlar okunuyor...","Güçlü yönler aranıyor...","İpucu hazırlanıyor..."];
+const TXT={limit:"Bugünkü analiz hakkın doldu. Yarın tekrar dene.",oyun_degil:"Bu bir oyun sonucu gibi görünmüyor. Oyun ekranının ya da maç sonucunun fotoğrafını yükle.",net_degil:"Fotoğraf net değil, daha yakından tekrar çek.",hata:"Bir sorun oldu."};
+const ICONS={analiz:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 12h8"/>',
+gecmis:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',ilerleme:'<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>'};
+const TABS=[["analiz","Analiz"],["gecmis","Geçmiş"],["ilerleme","İlerleme"]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let user=null,uid=null,sb=null,profile=rd("pixlevel.profile",null);
+let store=rd(KEY,[]);
+function persist(){if(user)return;for(let i=0;i<8;i++){if(wr(KEY,store))return;store.pop()}}
+let S={tab:"analiz",stage:"idle",big:null,thumb:"",report:null,err:"",mi:0,view:"boot",ainfo:"",q:0,note:"",sel:-1,auth:"signup",aerr:"",em:""};
+
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
+function fmt(ts){return new Date(ts).toLocaleDateString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}
+
+function ring(score){const C=339.3;return '<div class="ring"><svg width="150" height="150" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="#161C2D" stroke-width="10"/><circle cx="60" cy="60" r="54" fill="none" stroke="#7C5CFF" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-score/100)).toFixed(1)+'"/></svg><div class="n">'+score+'</div></div>'}
+
+function vAnaliz(){
+ if(S.stage==="idle")return '<div class="screen"><h1>Oyun ekranını seviye raporuna çevir</h1><p class="mu">Ekran görüntüsünü ya da maç sonucunun fotoğrafını yükle; güçlü yönlerini, zayıf noktalarını ve tek bir ipucunu al.</p><div class="drop"><div class="big">🎮</div><p class="mu" style="margin-top:12px">Henüz bir ekran seçmedin</p></div><button class="btn" data-act="pick">Ekran yükle</button></div>';
+ if(S.stage==="ready")return '<div class="screen"><h1>Hazır mısın?</h1><p class="mu" style="margin-bottom:16px">Seçtiğin ekranı kontrol et, sonra analiz et.</p><img class="prev" src="'+S.thumb+'" alt="Seçilen oyun ekranı"><div class="stack"><button class="btn" data-act="go">Analiz et</button><button class="btn sec" data-act="pick">Başka ekran seç</button></div></div>';
+ if(S.stage==="loading")return '<div class="screen load"><img class="prev sm" src="'+S.thumb+'" alt=""><div class="spin"></div><div class="lm" id="lm">'+MSGS[S.mi]+'</div></div>';
+ if(S.stage==="error"){const soft=S.err!==TXT.hata;return '<div class="screen empty"><div style="font-size:44px">😕</div><h2>'+esc(S.err)+'</h2><div class="stack">'+(S.err===TXT.limit?'<button class="btn" data-act="new">Geri dön</button>':soft?'<button class="btn" data-act="pick">Başka ekran seç</button>':'<button class="btn" data-act="retry">Tekrar dene</button>')+'</div></div>'}
+ const r=S.report;if(!user)return vOnizleme(r);
+ return '<div class="screen"><h1>Seviye raporun</h1><img class="prev sm" style="margin:12px auto 0" src="'+S.thumb+'" alt="Yüklenen ekran önizlemesi">'+ring(r.skor)+'<p class="verdict">'+esc(r.karar)+'</p>'+pl()+'<h2>Güçlü yönlerin</h2><ul>'+r.guclu_yonler.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul><h2>Zayıf noktaların</h2><ul>'+r.zayif_noktalar.map(t=>'<li class="w">'+esc(t)+'</li>').join("")+'</ul><h2>Sonraki oturum için ipucu</h2><div class="tip"><p>'+esc(r.ipucu)+'</p></div><div class="stack" style="margin-top:24px"><button class="btn" data-act="share">Paylaş</button><button class="btn sec" data-act="new">Yeni analiz</button></div></div>';
+}
+function vGecmis(){
+ if(!store.length)return '<div class="screen empty"><div style="font-size:44px">🕹️</div><h2>Henüz rapor yok</h2><p class="mu">İlk analizini yaptığında burada görünecek.</p></div>';
+ return '<div class="screen"><h1>Geçmiş</h1><p class="mu" style="margin-bottom:16px">Önceki raporların</p><div class="stack" style="margin-top:0">'+store.map(s=>'<button class="row" data-act="open" data-id="'+s.id+'"><img src="'+s.thumb+'" alt=""><span class="d">'+fmt(s.ts)+'</span><span class="s">'+s.skor+'</span></button>').join("")+'</div></div>';
+}
+function avg(a){return a.length?Math.round(a.reduce((t,s)=>t+s.skor,0)/a.length):null}
+function vIlerleme(){
+ if(!store.length)return '<div class="screen empty"><div style="font-size:44px">📈</div><h2>İlerleme için rapor gerek</h2><p class="mu">İlk analizinden sonra skor çizgin burada oluşur.</p></div>';
+ const pts=store.slice(0,10).reverse(),W=340,H=170,p=24,n=pts.length;
+ const X=i=>n===1?W/2:p+i*(W-2*p)/(n-1),Y=v=>H-p-v*(H-2*p)/100;
+ let g="";[0,50,100].forEach(v=>{g+='<line x1="'+p+'" x2="'+(W-p)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#2A3350" stroke-width="1"/><text x="2" y="'+(Y(v)+4)+'" fill="#8A93B0" font-size="10">'+v+'</text>'});
+ const line=n>1?'<polyline fill="none" stroke="#7C5CFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map((s,i)=>X(i)+","+Y(s.skor)).join(" ")+'"/>':"";
+ const dots=pts.map((s,i)=>'<circle cx="'+X(i)+'" cy="'+Y(s.skor)+'" r="5" fill="#7C5CFF"/><text x="'+X(i)+'" y="'+(Y(s.skor)-10)+'" fill="#F5F7FF" font-size="11" text-anchor="middle">'+s.skor+'</text>').join("");
+ const now=Date.now(),Wk=6048e5,a=avg(store.filter(s=>now-s.ts<Wk)),b=avg(store.filter(s=>now-s.ts>=Wk&&now-s.ts<2*Wk));
+ let d='<b>–</b>',cls="";if(a!==null&&b!==null){const x=a-b;d='<b class="'+(x>0?"up":x<0?"dn":"")+'">'+(x>0?"+":"")+x+'</b>'}
+ return '<div class="screen"><h1>İlerleme</h1><p class="mu" style="margin-bottom:16px">Son '+n+' raporun skoru</p><div class="card"><svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Skor çizgisi">'+g+line+dots+'</svg></div><h2>Haftalık karşılaştırma</h2><div class="grid"><div class="card"><b>'+(a===null?"–":a)+'</b><span class="mu" style="font-size:13px">Bu hafta</span></div><div class="card"><b>'+(b===null?"–":b)+'</b><span class="mu" style="font-size:13px">Geçen hafta</span></div><div class="card">'+d+'<span class="mu" style="font-size:13px">Fark</span></div></div>'+((a===null||b===null)?'<p class="mu" style="margin-top:12px;font-size:14px">Karşılaştırma için iki haftada da en az bir rapor gerekir.</p>':"")+'</div>';
+}
+const QS=[
+{k:"oyun",q:"Hangi oyunu en çok oynuyorsun?",o:["Valorant","CS2","League of Legends","Fortnite","Başka bir oyun"],n:v=>v==="Başka bir oyun"?"Raporlar oynadığın oyunun ekranına göre hazırlanacak.":"Raporlar "+v+" odaklı yorumlanacak."},
+{k:"mod",q:"Rekabetçi mi, yoksa keyif için mi oynuyorsun?",o:["Rekabetçi","Keyif için","İkisi de"],n:v=>v==="Rekabetçi"?"Güçlü yönler ve ipuçları rekabetçi ölçütlere göre seçilecek.":v==="Keyif için"?"İpuçların keyfini bozmayacak, rahat adımlarla gelecek.":"Hem rekabetçi hem rahat ipuçları alacaksın."},
+{k:"hedef",q:"Hangi konuda kendini geliştirmek istiyorsun?",o:["Nişan ve isabet","Strateji ve karar","Takım oyunu","Tepki hızı"],n:v=>"Sonraki oturum ipucun "+v.toLowerCase()+" konusuna odaklanacak."},
+{k:"saat",q:"Haftada kaç saat oynuyorsun?",o:["5 saatten az","5 ile 15 saat","15 saatten fazla"],n:v=>"Önerilerin haftalık süreni gözeterek ayarlanacak."}];
+function pl(){return profile&&profile.oyun?'<p class="mu" style="text-align:center;font-size:14px;margin-top:6px">Bu rapor '+esc(profile.oyun)+' ve “'+esc(profile.hedef)+'” hedefine göre kişiselleştirildi.</p>':""}
+function hdr(){return '<div class="logo"><i>▲</i>Pixlevel<button class="lnk" data-act="privacy">Gizlilik</button>'+(user?'<button class="lnk" style="margin-left:0" data-act="logout">Çıkış yap</button>':'<button class="lnk" style="margin-left:0" data-act="login">Giriş yap</button>')+'</div>'}
+function vOnizleme(r){
+ const li=t=>'<li>'+t+'</li>';
+ return '<div class="screen"><h1>Seviye raporun</h1><img class="prev sm" style="margin:12px auto 0" src="'+S.thumb+'" alt="Yüklenen ekran önizlemesi">'+ring(r.skor)+'<p class="verdict">'+esc(r.karar)+'</p><div class="gate"><div class="blur" aria-hidden="true"><h2>Güçlü yönlerin</h2><ul>'+li("Bu ayrıntı hesabınla açılır")+li("Bu ayrıntı hesabınla açılır")+li("Bu ayrıntı hesabınla açılır")+'</ul><h2>Zayıf noktaların</h2><ul>'+li("Bu ayrıntı hesabınla açılır")+li("Bu ayrıntı hesabınla açılır")+li("Bu ayrıntı hesabınla açılır")+'</ul><h2>Sonraki oturum için ipucu</h2><div class="tip"><p>Kişisel ipucun hesabınla açılır, devam et.</p></div></div><div class="cta"><button class="btn" data-act="signup">Ücretsiz hesap oluştur, tam sonucunu gör</button></div></div><div class="stack"><button class="btn sec" data-act="login">Zaten hesabım var, giriş yap</button><button class="btn sec" data-act="new">Yeni analiz</button></div></div>';
+}
+function vAuth(){const su=S.auth==="signup";
+ return '<div class="screen"><h1>'+(su?"Hesabını oluştur":"Tekrar hoş geldin")+'</h1><p class="mu" style="margin-bottom:20px">'+(su?"Tam sonucunu aç, raporların kaydedilsin.":"Giriş yap, raporlarına devam et.")+'</p><button class="btn gbtn" type="button" data-act="google">'+GLOGO+'Google ile devam et</button><div class="or">ya da e-posta ile</div><form id="af" novalidate><label for="em">E-posta</label><input class="field" id="em" type="email" autocomplete="email" inputmode="email" value="'+esc(S.em)+'"><label for="pw">Şifre</label><input class="field" id="pw" type="password" autocomplete="'+(su?"new-password":"current-password")+'">'+(S.aerr?'<p class="dn" style="margin-bottom:12px">'+esc(S.aerr)+'</p>':"")+(S.ainfo?'<p class="up" style="margin-bottom:12px">'+esc(S.ainfo)+'</p>':"")+'<button class="btn" type="submit">'+(su?"Hesap oluştur":"Giriş yap")+'</button></form><div class="stack" style="margin-top:12px"><button class="btn sec" data-act="swap">'+(su?"Zaten hesabım var":"Yeni hesap oluştur")+'</button><button class="lnk" style="margin:0 auto" data-act="cancel">Vazgeç</button></div><p class="mu" style="font-size:13px;text-align:center;margin-top:8px">Hesap oluşturarak <button class="lnk" style="margin:0;min-height:0;padding:0;font-size:13px" data-act="privacy">aydınlatma metnini</button> okuduğunu onaylarsın.</p></div>';
+}
+const GLOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const LEGAL={sorumlu:"[Veri sorumlusu adı veya unvanı]",eposta:"[iletişim e-posta adresi]"};
+function vPriv(){
+ const t=(h,x)=>'<h2>'+h+'</h2><p class="mu">'+x+'</p>';
+ const del=user
+  ?(S.delc
+   ?'<div class="card" style="margin-top:16px"><p style="margin-bottom:12px"><b>Emin misin?</b> Hesabın, tüm raporların ve önizlemelerin kalıcı olarak silinir. Bu işlem geri alınamaz.</p><div class="stack" style="margin-top:0"><button class="btn" style="background:#FF5C7A" data-act="delacc">Evet, kalıcı olarak sil</button><button class="btn sec" data-act="delno">Vazgeç</button></div></div>'
+   :'<div class="stack"><button class="btn sec" data-act="delask">Hesabımı ve verilerimi sil</button></div>')
+  :'<div class="stack"><button class="btn sec" data-act="clearlocal">Bu cihazdaki verilerimi sil</button></div>';
+ return '<div class="screen"><button class="lnk" style="margin:0 0 8px -8px" data-act="pback">← Geri dön</button><h1>Gizlilik ve aydınlatma metni</h1><p class="mu">6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında hazırlanmıştır.</p>'
+ +t("Veri sorumlusu",esc(LEGAL.sorumlu)+". İletişim: "+esc(LEGAL.eposta)+".")
+ +t("İşlenen veriler","Hesap oluşturursan e-posta adresin. Karşılama sorularına verdiğin cevaplar (oyun, oyun tarzı, gelişim hedefi, haftalık süre). Analiz için yüklediğin oyun ekranı fotoğrafı. Ürettiğimiz rapor ve küçük bir önizleme görseli. Kötüye kullanımı sınırlamak için IP adresinin geri döndürülemez özeti.")
+ +t("Amaç ve hukuki sebep","Verilerini seviye raporunu üretmek, hesabını ve geçmişini yönetmek ve hizmeti kötüye kullanıma karşı korumak için işleriz. Hukuki sebeplerimiz sözleşmenin ifası ve meşru menfaattir.")
+ +t("Fotoğraflarındaki kişisel bilgiler","Oyun ekranında kullanıcı adı, yüz ya da adres gibi bilgiler görünüyorsa mümkünse yüklemeden önce gizle. Rapora kişisel bilgi yazılmaması için modele açık talimat veriyoruz.")
+ +t("Aktarım","Analiz için fotoğrafın yapay zekâ sağlayıcımız Anthropic'e, hesap ve rapor verileri Supabase'e, uygulama Vercel üzerinden sunulur. Google ile girişte Google'ın kimlik doğrulaması kullanılır. Bu hizmetler yurt dışında olabilir; bu nedenle verilerin yurt dışına aktarılabilir.")
+ +t("Saklama süresi","Yüklediğin tam boyutlu fotoğraf uygulama sunucumuzda saklanmaz; yalnızca analiz için iletilir, model sağlayıcısının kendi saklama kuralları geçerlidir. Rapor ve önizleme hesabını silene kadar saklanır. IP özeti sayacı günlüktür.")
+ +t("Hakların","Kanunun 11. maddesi uyarınca verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini ya da silinmesini isteme ve itiraz etme haklarına sahipsin. Başvuruların için: "+esc(LEGAL.eposta)+". Hesabını ve verilerini aşağıdan doğrudan silebilirsin.")
+ +'<h2>Verilerini sil</h2>'+del+'</div>';
+}
+function vOnb(){
+ if(S.view==="privacy")return vPriv();
+ if(S.view==="boot")return '<div class="screen load"><div class="spin sm"></div></div>';
+ if(S.view==="welcome")return '<div class="screen" style="min-height:70vh;display:grid;align-content:center;gap:40px;text-align:center"><h1 style="font-size:32px;line-height:1.25">Fotoğrafını yükle, oyununu bir üst seviyeye taşı.</h1><div><button class="btn" data-act="start">Başla</button><button class="lnk" style="margin:12px auto 0;display:block" data-act="privacy">Gizlilik ve aydınlatma metni</button></div></div>';
+ if(S.view==="quiz"){const q=QS[S.q];return '<div class="screen"><div class="pb"><i style="width:'+((S.q+(S.note?1:.4))/QS.length*100)+'%"></i></div><p class="mu" style="font-size:14px">Soru '+(S.q+1)+' / '+QS.length+'</p><h1 style="margin:4px 0 20px">'+q.q+'</h1>'+q.o.map((o,i)=>'<button class="opt'+(S.sel===i?" on":"")+'" data-act="ans" data-i="'+i+'">'+o+'</button>').join("")+'<p class="note">'+esc(S.note)+'</p></div>'}
+ return vAuth();
+}
+const errTR=e=>{const c=(e&&(e.code||e.message)||"").toString().toLowerCase();
+ if(c.includes("invalid_credentials")||c.includes("invalid login"))return"E-posta ya da şifre hatalı.";
+ if(c.includes("email_not_confirmed")||c.includes("not confirmed"))return"E-postanı onaylaman gerekiyor.";
+ if(c.includes("already")||c.includes("exists"))return"Bu e-posta ile zaten bir hesap var.";
+ if(c.includes("rate")||c.includes("too many"))return"Çok fazla deneme yaptın, biraz bekle.";
+ if(c.includes("weak"))return"Şifre çok zayıf, daha uzun bir şifre dene.";
+ return TXT.hata};
+const NOSB="Hesap sistemi şu an kullanılamıyor.";
+let chain=Promise.resolve();
+function applySession(ses){chain=chain.then(()=>doApply(ses)).catch(()=>{});return chain}
+async function migrate(){
+ const anon=rd(KEY,[]);if(!anon.length)return 0;
+ const rows=anon.map(x=>({created_at:new Date(x.ts).toISOString(),score:x.skor,report:x.rapor,thumb:x.thumb}));
+ const {error}=await sb.from("reports").insert(rows);
+ if(error){toast("Önceki raporların taşınamadı.");return 0}
+ wr(KEY,[]);return rows.length;
+}
+async function loadReports(){
+ const {data,error}=await sb.from("reports").select("id,created_at,score,report,thumb").order("created_at",{ascending:false}).limit(100);
+ if(error){toast("Raporların yüklenemedi.");return}
+ store=data.map(r=>({id:r.id,ts:Date.parse(r.created_at),skor:r.score,thumb:r.thumb||"",rapor:r.report}));
+}
+async function doApply(ses){
+ if(ses&&ses.user){
+  if(uid===ses.user.id){user=ses.user.email||"Hesap";return}
+  uid=ses.user.id;user=ses.user.email||"Hesap";
+  const md=ses.user.user_metadata||{};
+  if(md.profile&&md.profile.oyun){profile=md.profile;wr("pixlevel.profile",profile)}
+  else if(profile&&profile.oyun)sb.auth.updateUser({data:{profile}}).catch(()=>{});
+  const moved=await migrate();await loadReports();
+  S.view="app";S.tab="analiz";S.aerr="";S.ainfo="";
+  if(moved&&store.length){const f=store[0];S.report=f.rapor;S.thumb=f.thumb;S.stage="result"}
+  render();scrollTo(0,0);
+ }else if(uid!==null){
+  uid=null;user=null;store=rd(KEY,[]);
+  S.stage="idle";S.report=null;S.big=null;S.tab="analiz";S.view="app";render();scrollTo(0,0);
+ }else if(S.view==="boot"){
+  S.view=(profile||store.length)?"app":"welcome";render();
+ }
+}
+async function boot(){
+ try{
+  const cfg=await (await fetch("/api/config")).json();
+  if(cfg.supabaseUrl&&cfg.supabaseAnonKey){
+   const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");
+   sb=createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+   sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>applySession(ses),0)});
+   const {data}=await sb.auth.getSession();
+   await applySession(data.session);
+   return;
+  }
+ }catch(e){}
+ if(S.view==="boot"){S.view=(profile||store.length)?"app":"welcome";render()}
+}
+async function submit(e){
+ e.preventDefault();const em=$("#em").value.trim().toLowerCase(),pw=$("#pw").value;S.em=em;S.aerr="";S.ainfo="";
+ if(!/^\S+@\S+\.\S+$/.test(em))S.aerr="Geçerli bir e-posta gir.";
+ else if(pw.length<6)S.aerr="Şifre en az 6 karakter olmalı.";
+ else if(!sb)S.aerr=NOSB;
+ else{
+  if(e.submitter)e.submitter.disabled=true;
+  try{
+   if(S.auth==="signup"){
+    const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:profile&&profile.oyun?{profile}:{}}});
+    if(error)S.aerr=errTR(error);
+    else if(data.user&&data.user.identities&&!data.user.identities.length)S.aerr="Bu e-posta ile zaten bir hesap var.";
+    else if(!data.session){S.auth="login";S.ainfo="Onay bağlantısını e-postana gönderdik. Onayladıktan sonra giriş yap."}
+   }else{
+    const {error}=await sb.auth.signInWithPassword({email:em,password:pw});
+    if(error)S.aerr=errTR(error);
+   }
+  }catch(x){S.aerr=TXT.hata}
+ }
+ if(S.aerr||S.ainfo||!sb)render();else if(e.submitter)e.submitter.disabled=false;
+}
+function bindAuth(){const f=$("#af");if(f)f.addEventListener("submit",submit)}
+function render(){
+ if(S.view!=="app"){$("nav").style.display="none";$("#app").innerHTML=vOnb();bindAuth();return}
+ $("nav").style.display="";
+ $("#tabs").innerHTML=TABS.map(t=>'<button data-act="tab" data-t="'+t[0]+'" class="'+(S.tab===t[0]?"on":"")+'"><svg viewBox="0 0 24 24">'+ICONS[t[0]]+'</svg>'+t[1]+'</button>').join("");
+ $("#app").innerHTML=hdr()+(S.tab==="analiz"?vAnaliz():S.tab==="gecmis"?vGecmis():vIlerleme());
+}
+
+function load(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+function shrink(i,max){const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);return c}
+async function prep(f){
+ const u=URL.createObjectURL(f);try{const i=await load(u);
+  const big=await new Promise(r=>shrink(i,1280).toBlob(r,"image/jpeg",.85));
+  return{big,thumb:shrink(i,480).toDataURL("image/jpeg",.75)}}finally{URL.revokeObjectURL(u)}
+}
+function clean(d){
+ if(!d||typeof d!=="object")return null;
+ if(d.durum==="oyun_degil"||d.durum==="net_degil")return{durum:d.durum};
+ const s=Math.round(Number(d.skor)),arr=v=>Array.isArray(v)?v.map(String).filter(Boolean).slice(0,3):[],g=arr(d.guclu_yonler),z=arr(d.zayif_noktalar);
+ if(!(s>=0&&s<=100)||g.length<3||z.length<3||!d.karar||!d.ipucu)return null;
+ return{skor:s,karar:String(d.karar).trim().split(/\s+/).slice(0,15).join(" "),guclu_yonler:g,zayif_noktalar:z,ipucu:String(d.ipucu)};
+}
+async function ask(){
+ const h={"Content-Type":"application/json"};
+ if(sb){const {data}=await sb.auth.getSession();if(data.session)h.Authorization="Bearer "+data.session.access_token}
+ const img=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(",")[1]);f.onerror=no;f.readAsDataURL(S.big)});
+ const r=await fetch("/api/analyze",{method:"POST",headers:h,body:JSON.stringify({image:img,profile:profile&&profile.oyun?profile:null})});
+ if(r.status===429)return{durum:"limit"};
+ if(!r.ok)throw 0;
+ const d=await r.json();
+ return d&&d.durum==="limit"?d:clean(d);
+}
+async function saveRemote(it){
+ const {data,error}=await sb.from("reports").insert({created_at:new Date(it.ts).toISOString(),score:it.skor,report:it.rapor,thumb:it.thumb}).select("id").single();
+ if(error)toast("Rapor kaydedilemedi.");else it.id=data.id;
+}
+async function analyze(){
+ S.stage="loading";S.mi=0;render();
+ const iv=setInterval(()=>{S.mi=(S.mi+1)%3;const e=$("#lm");if(e){e.textContent=MSGS[S.mi];e.style.animation="none";e.offsetWidth;e.style.animation=""}},1100);
+ const t0=Date.now();let res=null;
+ try{res=await ask()}catch(e){res=null}
+ const w=3300-(Date.now()-t0);if(w>0)await sleep(w);
+ clearInterval(iv);
+ if(!res){S.stage="error";S.err=TXT.hata}
+ else if(res.durum){S.stage="error";S.err=TXT[res.durum]}
+ else{S.report=res;S.stage="result";const it={id:String(Date.now()),ts:Date.now(),skor:res.skor,thumb:S.thumb,rapor:res};store.unshift(it);persist();if(user)saveRemote(it)}
+ render();
+}
+
+function wrap(x,t,mw,max){const w=t.split(" "),L=[];let c="";for(const k of w){if(x.measureText(c+" "+k).width>mw&&c){L.push(c);c=k}else c=c?c+" "+k:k}L.push(c);return L.slice(0,max)}
+function fit(x,t,mw){while(x.measureText(t).width>mw&&t.length>3)t=t.slice(0,-2);return t}
+async function shareImg(){
+ const r=S.report;try{await document.fonts.load("700 40px Inter")}catch(e){}
+ const c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d"),F="Inter,system-ui,sans-serif";
+ x.fillStyle="#0B0F1A";x.fillRect(0,0,1080,1920);
+ const g=x.createRadialGradient(540,700,40,540,700,760);g.addColorStop(0,"rgba(124,92,255,.35)");g.addColorStop(1,"rgba(124,92,255,0)");x.fillStyle=g;x.fillRect(0,0,1080,1920);
+ x.fillStyle="#F5F7FF";x.font="700 54px "+F;x.fillText("Pixlevel",80,130);
+ x.fillStyle="#8A93B0";x.font="400 34px "+F;x.fillText("Seviye raporum",80,180);
+ const im=await load(S.thumb),bw=920,bh=380,sc=Math.max(bw/im.width,bh/im.height),sw=bw/sc,sh=bh/sc;
+ x.save();x.beginPath();x.roundRect?x.roundRect(80,230,bw,bh,16):x.rect(80,230,bw,bh);x.clip();x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,80,230,bw,bh);x.restore();
+ x.textAlign="center";x.fillStyle="#7C5CFF";x.font="700 230px "+F;x.fillText(String(r.skor),540,900);
+ x.fillStyle="#8A93B0";x.font="400 40px "+F;x.fillText("/ 100",540,960);
+ x.fillStyle="#F5F7FF";x.font="700 50px "+F;wrap(x,r.karar,900,2).forEach((l,i)=>x.fillText(l,540,1050+i*62));
+ x.textAlign="left";let y=1210;
+ const blk=(h,a,col)=>{x.fillStyle="#F5F7FF";x.font="700 38px "+F;x.fillText(h,80,y);y+=22;a.forEach(t=>{y+=56;x.fillStyle=col;x.beginPath();x.arc(92,y-12,7,0,7);x.fill();x.fillStyle="#F5F7FF";x.font="400 34px "+F;x.fillText(fit(x,t,860),116,y)});y+=64};
+ blk("Güçlü yönlerin",r.guclu_yonler,"#7C5CFF");blk("Zayıf noktaların",r.zayif_noktalar,"#8A93B0");
+ x.fillStyle="#161C2D";x.beginPath();x.roundRect?x.roundRect(80,1620,920,210,16):x.rect(80,1620,920,210);x.fill();
+ x.fillStyle="#7C5CFF";x.font="700 32px "+F;x.fillText("Sonraki oturum için ipucu",110,1675);
+ x.fillStyle="#F5F7FF";x.font="400 32px "+F;wrap(x,r.ipucu,860,3).forEach((l,i)=>x.fillText(l,110,1725+i*42));
+ return new Promise(ok=>c.toBlob(ok,"image/png"));
+}
+function dl(blob){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="pixlevel-rapor.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Görsel hazır.")}
+async function share(){
+ let blob;
+ try{blob=await shareImg()}catch(e){toast(TXT.hata);return}
+ try{
+  const f=new File([blob],"pixlevel-rapor.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Pixlevel"});return}
+ }catch(e){if(e&&e.name==="AbortError")return}
+ try{dl(blob)}catch(e){toast(TXT.hata)}
+}
+
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+ if(a==="start"){S.view="quiz";S.q=0;S.note="";S.sel=-1;profile={};render()}
+ else if(a==="ans"){if(S.note)return;const q=QS[S.q],v=q.o[+b.dataset.i];profile[q.k]=v;S.sel=+b.dataset.i;S.note=q.n(v);render();setTimeout(()=>{if(S.q<QS.length-1){S.q++;S.note="";S.sel=-1}else{wr("pixlevel.profile",profile);S.view="app"}render();scrollTo(0,0)},1200)}
+ else if(a==="privacy"){S.pv=S.view==="privacy"?S.pv:S.view;S.view="privacy";S.delc=false;render();scrollTo(0,0)}
+ else if(a==="pback"){S.view=S.pv||"app";S.delc=false;render();scrollTo(0,0)}
+ else if(a==="delask"){S.delc=true;render()}
+ else if(a==="delno"){S.delc=false;render()}
+ else if(a==="clearlocal"){localStorage.removeItem(KEY);localStorage.removeItem("pixlevel.profile");profile=null;store=[];S.stage="idle";S.report=null;S.big=null;S.pv=null;S.view="welcome";toast("Bu cihazdaki verilerin silindi.");render();scrollTo(0,0)}
+ else if(a==="delacc"){
+  b.disabled=true;
+  try{
+   const {data}=await sb.auth.getSession();
+   const r=await fetch("/api/delete-account",{method:"POST",headers:{Authorization:"Bearer "+data.session.access_token}});
+   if(!r.ok)throw 0;
+   try{await sb.auth.signOut()}catch(x){}
+   await sleep(60);await chain;
+   localStorage.removeItem(KEY);localStorage.removeItem("pixlevel.profile");profile=null;store=[];
+   S.stage="idle";S.report=null;S.big=null;S.pv=null;S.delc=false;S.view="welcome";toast("Hesabın ve verilerin silindi.");render();scrollTo(0,0);
+  }catch(x){b.disabled=false;toast(TXT.hata)}
+ }
+ else if(a==="signup"||a==="login"){S.auth=a;S.aerr="";S.view="auth";render();scrollTo(0,0)}
+ else if(a==="swap"){S.auth=S.auth==="signup"?"login":"signup";S.aerr="";render()}
+ else if(a==="cancel"){S.view="app";render()}
+ else if(a==="logout"){if(sb){try{await sb.auth.signOut()}catch(x){}}}
+ else if(a==="google"){
+  if(!sb){S.aerr=NOSB;render();return}
+  const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+  if(error){S.aerr=TXT.hata;render()}
+ }
+ else if(a==="tab"){S.tab=b.dataset.t;render();scrollTo(0,0)}
+ else if(a==="pick")$("#file").click();
+ else if(a==="go"||(a==="retry"&&S.big))analyze();
+ else if(a==="retry")$("#file").click();
+ else if(a==="new"){S.stage="idle";S.big=null;S.report=null;render();scrollTo(0,0)}
+ else if(a==="share")share();
+ else if(a==="open"){const s=store.find(v=>v.id===b.dataset.id);if(s){S.report=s.rapor;S.thumb=s.thumb;S.stage="result";S.tab="analiz";render();scrollTo(0,0)}}
+});
+$("#file").addEventListener("change",async e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{const p=await prep(f);S.big=p.big;S.thumb=p.thumb;S.stage="ready";S.tab="analiz"}catch(x){S.stage="error";S.err=TXT.hata;S.big=null}
+ render();
+});
+render();boot();
+</script>
+</body>
+</html>

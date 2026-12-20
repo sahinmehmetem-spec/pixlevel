@@ -1,0 +1,7 @@
+{
+  "name": "pixlevel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pixlevel: oyun ekranını seviye raporuna çeviren mobil öncelikli web uygulaması",
+  "engines": { "node": ">=18" }
+}
