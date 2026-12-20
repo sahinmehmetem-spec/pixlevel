@@ -82,15 +82,19 @@ async function userIdFrom(token) {
   }
 }
 
+// Sunucu anahtarı için başlıklar. Eski tür (JWT, "eyJ..." ile başlar) anahtar Authorization ile de gönderilir,
+// yeni tür (sb_secret_...) yalnızca apikey başlığıyla gönderilir.
+function svcHeaders(key) {
+  const h = { apikey: key };
+  if (String(key).startsWith("eyJ")) h.Authorization = `Bearer ${key}`;
+  return h;
+}
+
 // Günlük sayaç (Supabase bump_usage). Hak varsa true döner.
 async function withinLimit(key, limit) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/bump_usage`, {
     method: "POST",
-    headers: {
-      apikey: SUPABASE_SERVICE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
-      "Content-Type": "application/json",
-    },
+    headers: { ...svcHeaders(SUPABASE_SERVICE_KEY), "Content-Type": "application/json" },
     body: JSON.stringify({ p_key: key, p_limit: limit }),
   });
   if (!r.ok) throw new Error("bump_usage " + r.status);

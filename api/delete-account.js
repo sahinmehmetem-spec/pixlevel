@@ -11,6 +11,9 @@ module.exports = async function handler(req, res) {
   const SERVICE = process.env.SUPABASE_SERVICE_KEY;
   if (!URL_ || !ANON || !SERVICE) return res.status(500).json({ hata: "yapilandirma" });
 
+  const svc = { apikey: SERVICE };
+  if (String(SERVICE).startsWith("eyJ")) svc.Authorization = `Bearer ${SERVICE}`;
+
   const auth = String(req.headers.authorization || "");
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!token) return res.status(401).json({ hata: "yetki" });
@@ -25,7 +28,7 @@ module.exports = async function handler(req, res) {
 
     const del = await fetch(`${URL_}/auth/v1/admin/users/${encodeURIComponent(user.id)}`, {
       method: "DELETE",
-      headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` },
+      headers: svc,
     });
     if (!del.ok) {
       console.error("Hesap silme hatası:", del.status);
@@ -35,7 +38,7 @@ module.exports = async function handler(req, res) {
     // Günlük kullanım sayacı satırları (en iyi çaba; başarısız olursa hesap yine silinmiştir).
     await fetch(`${URL_}/rest/v1/usage?k=eq.${encodeURIComponent("u:" + user.id)}`, {
       method: "DELETE",
-      headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` },
+      headers: svc,
     }).catch(() => {});
 
     return res.status(200).json({ ok: true });
