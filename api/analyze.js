@@ -173,13 +173,13 @@ module.exports = async function handler(req, res) {
         max_tokens: 1500,
         system: SYSTEM,
         tools: [TOOL],
-        tool_choice: { type: "tool", name: TOOL.name },
+        tool_choice: { type: "auto" },
         messages: [
           {
             role: "user",
             content: [
               { type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } },
-              { type: "text", text: "Bu görseli analiz et." + profileText(body.profile) },
+              { type: "text", text: "Bu görseli analiz et. Sonucu yalnızca " + TOOL.name + " aracını çağırarak ver." + profileText(body.profile) },
             ],
           },
         ],
