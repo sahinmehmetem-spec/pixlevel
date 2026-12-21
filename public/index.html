@@ -206,7 +206,7 @@ async function migrate(){
 }
 async function loadReports(){
  const {data,error}=await sb.from("reports").select("id,created_at,score,report,thumb").order("created_at",{ascending:false}).limit(100);
- if(error){toast("Raporların yüklenemedi.");return}
+ if(error){toast("Raporların yüklenemedi. Kod: "+String(error.code||error.status||"")+" "+String(error.message||"").slice(0,70));return}
  store=data.map(r=>({id:r.id,ts:Date.parse(r.created_at),skor:r.score,thumb:r.thumb||"",rapor:r.report}));
 }
 async function doApply(ses){
@@ -301,7 +301,7 @@ async function ask(){
 }
 async function saveRemote(it){
  const {data,error}=await sb.from("reports").insert({created_at:new Date(it.ts).toISOString(),score:it.skor,report:it.rapor,thumb:it.thumb}).select("id").single();
- if(error)toast("Rapor kaydedilemedi.");else it.id=data.id;
+ if(error)toast("Rapor kaydedilemedi. Kod: "+String(error.code||error.status||"")+" "+String(error.message||"").slice(0,70));else it.id=data.id;
 }
 async function analyze(){
  S.stage="loading";S.mi=0;render();
