@@ -127,7 +127,7 @@ function vAnaliz(){
  if(S.stage==="idle")return '<div class="screen"><h1>Oyun ekranını seviye raporuna çevir</h1><p class="mu">Ekran görüntüsünü ya da maç sonucunun fotoğrafını yükle; güçlü yönlerini, zayıf noktalarını ve tek bir ipucunu al.</p><div class="drop"><div class="big">🎮</div><p class="mu" style="margin-top:12px">Henüz bir ekran seçmedin</p></div><button class="btn" data-act="pick">Ekran yükle</button></div>';
  if(S.stage==="ready")return '<div class="screen"><h1>Hazır mısın?</h1><p class="mu" style="margin-bottom:16px">Seçtiğin ekranı kontrol et, sonra analiz et.</p><img class="prev" src="'+S.thumb+'" alt="Seçilen oyun ekranı"><div class="stack"><button class="btn" data-act="go">Analiz et</button><button class="btn sec" data-act="pick">Başka ekran seç</button></div></div>';
  if(S.stage==="loading")return '<div class="screen load"><img class="prev sm" src="'+S.thumb+'" alt=""><div class="spin"></div><div class="lm" id="lm">'+MSGS[S.mi]+'</div></div>';
- if(S.stage==="error"){const soft=S.err!==TXT.hata;return '<div class="screen empty"><div style="font-size:44px">😕</div><h2>'+esc(S.err)+'</h2><div class="stack">'+(S.err===TXT.limit?'<button class="btn" data-act="new">Geri dön</button>':soft?'<button class="btn" data-act="pick">Başka ekran seç</button>':'<button class="btn" data-act="retry">Tekrar dene</button>')+'</div></div>'}
+ if(S.stage==="error"){const soft=S.err!==TXT.hata;return '<div class="screen empty"><div style="font-size:44px">😕</div><h2>'+esc(S.err)+'</h2>'+(S.code&&S.err===TXT.hata?'<p class="mu" style="font-size:13px;margin-top:8px">Hata kodu: '+esc(S.code)+'</p>':"")+'<div class="stack">'+(S.err===TXT.limit?'<button class="btn" data-act="new">Geri dön</button>':soft?'<button class="btn" data-act="pick">Başka ekran seç</button>':'<button class="btn" data-act="retry">Tekrar dene</button>')+'</div></div>'}
  const r=S.report;if(!user)return vOnizleme(r);
  return '<div class="screen"><h1>Seviye raporun</h1><img class="prev sm" style="margin:12px auto 0" src="'+S.thumb+'" alt="Yüklenen ekran önizlemesi">'+ring(r.skor)+'<p class="verdict">'+esc(r.karar)+'</p>'+pl()+'<h2>Güçlü yönlerin</h2><ul>'+r.guclu_yonler.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul><h2>Zayıf noktaların</h2><ul>'+r.zayif_noktalar.map(t=>'<li class="w">'+esc(t)+'</li>').join("")+'</ul><h2>Sonraki oturum için ipucu</h2><div class="tip"><p>'+esc(r.ipucu)+'</p></div><div class="stack" style="margin-top:24px"><button class="btn" data-act="share">Paylaş</button><button class="btn sec" data-act="new">Yeni analiz</button></div></div>';
 }
@@ -286,12 +286,17 @@ function clean(d){
 }
 async function ask(){
  const h={"Content-Type":"application/json"};
- if(sb){const {data}=await sb.auth.getSession();if(data.session)h.Authorization="Bearer "+data.session.access_token}
- const img=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(",")[1]);f.onerror=no;f.readAsDataURL(S.big)});
- const r=await fetch("/api/analyze",{method:"POST",headers:h,body:JSON.stringify({image:img,profile:profile&&profile.oyun?profile:null})});
+ if(sb){try{const {data}=await sb.auth.getSession();if(data&&data.session)h.Authorization="Bearer "+data.session.access_token}catch(e){}}
+ let img;
+ try{img=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(",")[1]);f.onerror=no;f.readAsDataURL(S.big)})}catch(e){throw"okuma"}
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
+ let r;
+ try{r=await fetch("/api/analyze",{method:"POST",headers:h,signal:ctl.signal,body:JSON.stringify({image:img,profile:profile&&profile.oyun?profile:null})})}
+ catch(e){throw e&&e.name==="AbortError"?"zaman":"ag"}
+ finally{clearTimeout(tm)}
  if(r.status===429)return{durum:"limit"};
- if(!r.ok)throw 0;
- const d=await r.json();
+ if(!r.ok)throw"http-"+r.status;
+ let d;try{d=await r.json()}catch(e){throw"json"}
  return d&&d.durum==="limit"?d:clean(d);
 }
 async function saveRemote(it){
@@ -302,7 +307,7 @@ async function analyze(){
  S.stage="loading";S.mi=0;render();
  const iv=setInterval(()=>{S.mi=(S.mi+1)%3;const e=$("#lm");if(e){e.textContent=MSGS[S.mi];e.style.animation="none";e.offsetWidth;e.style.animation=""}},1100);
  const t0=Date.now();let res=null;
- try{res=await ask()}catch(e){res=null}
+ S.code="";try{res=await ask();if(!res)S.code="bicim"}catch(e){res=null;S.code=String(e&&e.message||e).slice(0,40)}
  const w=3300-(Date.now()-t0);if(w>0)await sleep(w);
  clearInterval(iv);
  if(!res){S.stage="error";S.err=TXT.hata}
