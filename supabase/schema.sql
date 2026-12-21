@@ -14,6 +14,10 @@ create index if not exists reports_user_created on public.reports (user_id, crea
 
 alter table public.reports enable row level security;
 
+-- Yeni Supabase projelerinde tablo izinleri otomatik verilmez: giriş yapmış kullanıcıya ver.
+grant usage on schema public to authenticated;
+grant select, insert, delete on public.reports to authenticated;
+
 create policy "kendi raporlarini oku" on public.reports
   for select using (auth.uid() = user_id);
 create policy "kendi raporunu ekle" on public.reports
